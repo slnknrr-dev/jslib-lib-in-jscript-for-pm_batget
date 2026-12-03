@@ -5,7 +5,7 @@ The common part of the banix commands written in JScript, and the build that pac
 | field | value |
 |---|---|
 | kind | lib |
-| version | 0.1.1 |
+| version | 0.1.2 |
 | category | lib |
 | license | MIT |
 
@@ -41,8 +41,8 @@ on: { push: { branches: [main] }, pull_request: {}, workflow_dispatch: {} }
 permissions: { contents: write }
 jobs:
   package:
-    uses: slnknrr-dev/jslib-lib-in-jscript-for-pm_batget/.github/workflows/jspkg.yml@v0.1.1
-    with: { jslib: v0.1.1 }
+    uses: slnknrr-dev/jslib-lib-in-jscript-for-pm_batget/.github/workflows/jspkg.yml@v0.1.2
+    with: { jslib: v0.1.2 }
 ```
 
 The build writes `<id>.wsf` with one job per command and a `<bin>.cmd` wrapper for each, packs `jslib.js`, the sources, the `.wsf` and the wrapper into `<bin>.bat`, runs the tests with `TU` (the folder) and `X` (`.cmd` or `.bat`) against both, and releases the packs with `SHA256SUMS`. `sample/` is a package that CI builds on every push.

@@ -3,8 +3,8 @@ name: jspkg
 # Called by every banix package written in JScript: checks, builds one batpak pack per command,
 # tests the build and the packs, and releases the version in README.md when it has no release yet.
 # The caller names the jslib tag to build with, and the same tag of this workflow:
-#   uses: slnknrr-dev/jslib-lib-in-jscript-for-pm_batget/.github/workflows/jspkg.yml@v0.1.1
-#   with: { jslib: v0.1.1 }
+#   uses: slnknrr-dev/jslib-lib-in-jscript-for-pm_batget/.github/workflows/jspkg.yml@v0.1.2
+#   with: { jslib: v0.1.2 }
 
 on:
   workflow_call:
