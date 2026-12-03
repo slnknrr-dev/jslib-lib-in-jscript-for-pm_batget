@@ -3,7 +3,7 @@
 # JSLIB is the checkout of jslib (default: the folder above this script).
 # 1. check the record: heading, version (README.md, README_RU.md and VERSION in src/<id>.js), bin and asset
 # 2. build/: jslib.js, src/*.js, <id>.wsf with a job per command, and <bin>.cmd wrappers
-# 3. download batget, install batpak with it; for every command pack <bin>.bat (run=exe entry <bin>.cmd)
+# 3. download batpak.bat of a fixed release and check it; for every command pack <bin>.bat (run=exe entry <bin>.cmd)
 # 4. run test/<name>.cmd from test/ with TU=build and X=.cmd, then TU=packs and X=.bat; output must equal test/<name>.out
 # 5. on a push to main: release v<version> with the packs and SHA256SUMS if it does not exist yet
 # Outside GitHub Actions it stops after step 4.
@@ -11,7 +11,7 @@ set -euo pipefail
 
 PKG=$PWD
 OWNER=slnknrr-dev
-BANIX_TAG=${BANIX_TAG:-v0.1.4}
+BATPAK_TAG=${BATPAK_TAG:-v0.1.2}
 JSLIB=${JSLIB:-$(cd "$(dirname "$0")/.." && pwd)}
 fail() { echo "::error::$*"; exit 1; }
 win() { cygpath -w "$1"; }
@@ -71,11 +71,13 @@ for b in $BINS; do
 done
 
 # --- 3. packs ---
-curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$WORK/batget.bat" \
-  "https://github.com/$OWNER/banix-system-in-batchfile-for-sysadmin/releases/download/$BANIX_TAG/batget.bat"
-export BANIX_ROOT; BANIX_ROOT=$(win "$ROOT")
-run "$(win "$WORK/batget.bat") -y -L en install batpak" >/dev/null || fail "batget could not install batpak"
-BATPAK=$(win "$ROOT/.babin/batpak.bat")
+for f in batpak.bat SHA256SUMS; do
+  curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$ROOT/$f" \
+    "https://github.com/$OWNER/batpak-cli-in-batchfile-for-pm_batget/releases/download/$BATPAK_TAG/$f" || fail "could not download batpak $BATPAK_TAG"
+done
+( cd "$ROOT" && grep -E "  batpak\.bat$" SHA256SUMS | sha256sum -c - >/dev/null ) || fail "batpak.bat does not match SHA256SUMS of $BATPAK_TAG"
+BATPAK=$(win "$ROOT/batpak.bat")
+echo "batpak $BATPAK_TAG"
 for b in $BINS; do
   ini=$WORK/$b.ini
   {

@@ -5,7 +5,7 @@
 | field | value |
 |---|---|
 | kind | lib |
-| version | 0.1.0 |
+| version | 0.1.1 |
 | category | lib |
 | license | MIT |
 
@@ -41,8 +41,8 @@ on: { push: { branches: [main] }, pull_request: {}, workflow_dispatch: {} }
 permissions: { contents: write }
 jobs:
   package:
-    uses: slnknrr-dev/jslib-lib-in-jscript-for-pm_batget/.github/workflows/jspkg.yml@v0.1.0
-    with: { jslib: v0.1.0 }
+    uses: slnknrr-dev/jslib-lib-in-jscript-for-pm_batget/.github/workflows/jspkg.yml@v0.1.1
+    with: { jslib: v0.1.1 }
 ```
 
 Сборка пишет `<id>.wsf` с заданием на каждую команду и обёртку `<bin>.cmd` для каждой, пакует `jslib.js`, исходники, `.wsf` и обёртку в `<bin>.bat`, гоняет тесты с `TU` (папка) и `X` (`.cmd` или `.bat`) на том и другом и выпускает паки с `SHA256SUMS`. `sample/` — пакет, который CI собирает на каждом push.
