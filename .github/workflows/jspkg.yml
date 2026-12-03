@@ -1,0 +1,43 @@
+name: jspkg
+
+# Called by every banix package written in JScript: checks, builds one batpak pack per command,
+# tests the build and the packs, and releases the version in README.md when it has no release yet.
+# The caller names the jslib tag to build with, and the same tag of this workflow:
+#   uses: slnknrr-dev/jslib-lib-in-jscript-for-pm_batget/.github/workflows/jspkg.yml@v0.1.0
+#   with: { jslib: v0.1.0 }
+
+on:
+  workflow_call:
+    inputs:
+      jslib:
+        description: tag of jslib to build with
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: slnknrr-dev/jslib-lib-in-jscript-for-pm_batget
+          ref: ${{ inputs.jslib }}
+          path: .jslib
+      - name: Build, test, release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JSLIB: ${{ github.workspace }}/.jslib
+        run: bash .jslib/build/jspkg.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: packs
+          path: ${{ runner.temp }}/*/out
+          if-no-files-found: ignore

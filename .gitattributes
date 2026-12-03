@@ -1,0 +1,9 @@
+*.cmd -text
+*.bat -text
+*.js -text
+*.wsf -text
+*.txt -text
+*.sh text eol=lf
+*.out text eol=lf
+*.yml text eol=lf
+*.md text eol=lf

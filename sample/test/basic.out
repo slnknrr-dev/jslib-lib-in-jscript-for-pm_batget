@@ -1,0 +1,27 @@
+option a=
+option n=
+option b=x
+option b=
+arg [one]
+arg [two three]
+arg [q"q]
+arg [-z]
+bre a(b)*c$
+ere ^(x|y){2}[0-9]+
+human 999 1.5K 3.2M 10G
+date 2026-01-05 07:08:09 005 Mon Jan 5  5|
+glob true false true
+capture 0 hello
+wmi 1
+bytes 40 208 191
+привет world
+second line é
+third
+rc 0
+jsdemo (banix jstest) 0.1.0
+jsdemo: unrecognized option '--bogus'
+Try 'jsdemo --help' for more information.
+rc 1
+jsdemo: option requires an argument -- 'b'
+Try 'jsdemo --help' for more information.
+rc 1
