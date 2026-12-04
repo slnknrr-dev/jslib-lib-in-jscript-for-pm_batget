@@ -1,17 +1,18 @@
 # jslib
 
-Общая часть команд banix на JScript и сборка, которая упаковывает их в `.bat`.
+Общая часть команд banix на JScript и сборка, которая их проверяет, тестирует и выпускает.
 
 | field | value |
 |---|---|
 | kind | lib |
-| version | 0.1.2 |
+| version | 0.2.0 |
 | category | lib |
+| lib | `jslib.js` |
 | license | MIT |
 
-Пакеты banix вроде [textutils][] написаны на JScript и работают на Windows Script Host. jslib даёт им то, что нужно каждой команде, а `build/jspkg.sh` превращает пакет в самораспаковывающийся `.bat` на каждую команду с помощью [batpak][].
+Пакеты banix вроде [textutils][] написаны на JScript и работают на Windows Script Host. jslib даёт им то, что нужно каждой команде, а `build/jspkg.sh` проверяет пакет, тестирует его так, как его ставит batget, и как самораспаковывающийся `.bat` на каждую команду, собранный [batpak][], и выпускает его.
 
-Пакет [banix](https://github.com/slnknrr-dev/banix-system-in-batchfile-for-sysadmin) — Unix-подобного окружения для Windows на batch. batget его не ставит: пакеты везут его внутри своих паков.
+Пакет [banix](https://github.com/slnknrr-dev/banix-system-in-batchfile-for-sysadmin) — Unix-подобного окружения для Windows на batch. batget ставит его в `.balib\jslib\jslib.js` для каждого пакета, который от него зависит; паки везут свою копию.
 
 ## lib/jslib.js
 
@@ -30,8 +31,10 @@
 
 ```
 <id>-cli-in-jscript-for-pm_batget/
-├─ README.md      запись с bin и asset (<bin>.bat на каждый bin)
+├─ README.md      запись: bin, src (<id>.js, <id>.wsf и остальные файлы src/), depends jslib
 ├─ src/<id>.js    var PKG = "<id>", VERSION = "x.y.z"; и function main(cmd) { jsMain(cmd, { ... }); }
+├─ src/<id>.wsf   пишет jspkg: задание на каждую команду, с ..\..\.balib\jslib\jslib.js и исходниками
+├─ bin/<bin>.cmd  пишет jspkg: запускает своё задание <id>.wsf через cscript
 ├─ test/<имя>.cmd, test/<имя>.out
 └─ .github/workflows/release.yml
 ```
@@ -41,11 +44,11 @@ on: { push: { branches: [main] }, pull_request: {}, workflow_dispatch: {} }
 permissions: { contents: write }
 jobs:
   package:
-    uses: slnknrr-dev/jslib-lib-in-jscript-for-pm_batget/.github/workflows/jspkg.yml@v0.1.2
-    with: { jslib: v0.1.2 }
+    uses: slnknrr-dev/jslib-lib-in-jscript-for-pm_batget/.github/workflows/jspkg.yml@v0.2.0
+    with: { jslib: v0.2.0 }
 ```
 
-Сборка пишет `<id>.wsf` с заданием на каждую команду и обёртку `<bin>.cmd` для каждой, пакует `jslib.js`, исходники, `.wsf` и обёртку в `<bin>.bat`, гоняет тесты с `TU` (папка) и `X` (`.cmd` или `.bat`) на том и другом и выпускает паки с `SHA256SUMS`. `sample/` — пакет, который CI собирает на каждом push.
+batget ставит пакет из исходников на теге релиза: `bin/<bin>.cmd` и файлы из `src` — в `.babin\<id>\`, jslib — в `.balib\jslib\`. Сборка проверяет, что закоммиченные `src/<id>.wsf` и `bin/<bin>.cmd` совпадают с теми, что она пишет (`JSPKG_WRITE=1 bash <jslib>/build/jspkg.sh` их пишет), раскладывает пакет в корне banix так же, как batget, пакует `jslib.js`, исходники, `.wsf` и обёртку в `<bin>.bat`, гоняет тесты с `TU` (папка) и `X` (`.cmd` или `.bat`) на том и другом и выпускает паки с `SHA256SUMS`. Релиз — доказательство, что CI прошёл; сам batget берёт только исходники. `sample/` — пакет, который CI собирает на каждом push.
 
 ## Состояние
 

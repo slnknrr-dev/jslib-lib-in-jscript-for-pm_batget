@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<package>
+<job id="jsdemo"><script language="JScript" src="..\..\.balib\jslib\jslib.js"/><script language="JScript" src="jstest.js"/><script language="JScript">main("jsdemo");</script></job>
+</package>

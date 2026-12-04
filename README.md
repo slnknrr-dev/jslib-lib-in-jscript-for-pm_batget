@@ -1,17 +1,18 @@
 # jslib
 
-The common part of the banix commands written in JScript, and the build that packs them into `.bat` files.
+The common part of the banix commands written in JScript, and the build that checks, tests and releases them.
 
 | field | value |
 |---|---|
 | kind | lib |
-| version | 0.1.2 |
+| version | 0.2.0 |
 | category | lib |
+| lib | `jslib.js` |
 | license | MIT |
 
-banix packages such as [textutils][] are written in JScript and run on Windows Script Host. jslib gives them what every command needs, and `build/jspkg.sh` turns a package into one self-extracting `.bat` per command with [batpak][].
+banix packages such as [textutils][] are written in JScript and run on Windows Script Host. jslib gives them what every command needs, and `build/jspkg.sh` checks a package, tests it as batget installs it and as one self-extracting `.bat` per command made with [batpak][], and releases it.
 
-A package of [banix](https://github.com/slnknrr-dev/banix-system-in-batchfile-for-sysadmin), a Unix-like userland for Windows written in batch. batget does not install it: packages carry it inside their packs.
+A package of [banix](https://github.com/slnknrr-dev/banix-system-in-batchfile-for-sysadmin), a Unix-like userland for Windows written in batch. batget installs it as `.balib\jslib\jslib.js` for every package that depends on it; the packs carry their own copy.
 
 ## lib/jslib.js
 
@@ -30,8 +31,10 @@ Text is bytes: every byte is one character, so files keep their encoding. Text t
 
 ```
 <id>-cli-in-jscript-for-pm_batget/
-├─ README.md      record with bin and asset (<bin>.bat for every bin)
+├─ README.md      record: bin, src (<id>.js, <id>.wsf and every other file of src/), depends jslib
 ├─ src/<id>.js    var PKG = "<id>", VERSION = "x.y.z"; and function main(cmd) { jsMain(cmd, { ... }); }
+├─ src/<id>.wsf   written by jspkg: one job per command, with ..\..\.balib\jslib\jslib.js and the sources
+├─ bin/<bin>.cmd  written by jspkg: runs its job of <id>.wsf with cscript
 ├─ test/<name>.cmd, test/<name>.out
 └─ .github/workflows/release.yml
 ```
@@ -41,11 +44,11 @@ on: { push: { branches: [main] }, pull_request: {}, workflow_dispatch: {} }
 permissions: { contents: write }
 jobs:
   package:
-    uses: slnknrr-dev/jslib-lib-in-jscript-for-pm_batget/.github/workflows/jspkg.yml@v0.1.2
-    with: { jslib: v0.1.2 }
+    uses: slnknrr-dev/jslib-lib-in-jscript-for-pm_batget/.github/workflows/jspkg.yml@v0.2.0
+    with: { jslib: v0.2.0 }
 ```
 
-The build writes `<id>.wsf` with one job per command and a `<bin>.cmd` wrapper for each, packs `jslib.js`, the sources, the `.wsf` and the wrapper into `<bin>.bat`, runs the tests with `TU` (the folder) and `X` (`.cmd` or `.bat`) against both, and releases the packs with `SHA256SUMS`. `sample/` is a package that CI builds on every push.
+batget installs the package from its sources at the release tag: `bin/<bin>.cmd` and the files of `src` go into `.babin\<id>\`, and jslib into `.balib\jslib\`. The build checks that the committed `src/<id>.wsf` and `bin/<bin>.cmd` are the ones it writes (`JSPKG_WRITE=1 bash <jslib>/build/jspkg.sh` writes them), lays the package out in a banix root the way batget does, packs `jslib.js`, the sources, the `.wsf` and the wrapper into `<bin>.bat`, runs the tests with `TU` (the folder) and `X` (`.cmd` or `.bat`) against both, and releases the packs with `SHA256SUMS`. The release is the proof that CI passed; batget itself takes only the sources. `sample/` is a package that CI builds on every push.
 
 ## Status
 
