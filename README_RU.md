@@ -5,7 +5,7 @@
 | field | value |
 |---|---|
 | kind | lib |
-| version | 0.2.0 |
+| version | 0.2.1 |
 | category | lib |
 | lib | `jslib.js` |
 | license | MIT |
